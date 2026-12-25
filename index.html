@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>罗新月，圣诞快乐</title>
+<meta name="claude:search" content="给罗新月的圣诞贺卡网页，有圣诞老人撒糖果：雪夜里一棵由光点组成的 3D 圣诞树，可拖动旋转，点击绽放烟花。3D Christmas tree greeting card.">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#061226}
+body{background:radial-gradient(ellipse at 50% 65%,#153a5c 0%,#0a1d38 45%,#040b1a 100%);color:#fdf3d8;font-family:"Noto Serif SC",serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header,footer{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding:0 16px}
+header{top:calc(env(safe-area-inset-top,0px) + 3vh)}
+b{font:400 1.7em "Ma Shan Zheng",cursive;color:#ffd978;text-shadow:0 0 18px #ff9d3c}
+h1{margin:0;background:linear-gradient(100deg,#fff6d8,#ffcf6a,#ff9aa8,#fff6d8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ffcf6a88);text-shadow:none!important;font:400 clamp(34px,8.5vw,64px)/1.2 "Ma Shan Zheng",cursive;text-shadow:0 0 24px #ffcf6a99}
+p{margin:6px 0 0;font-size:clamp(14px,3.6vw,17px);line-height:1.8;color:#cfe0f5}
+footer{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="可旋转的 3D 圣诞树"></canvas>
+<header><h1>罗新月<br>圣诞快乐</h1><p>愿你越变越美，不画地为牢，天地辽阔任你去<br><b>越来越富，工作顺利！</b></p></header>
+<footer><p>拖动旋转圣诞树，轻点夜空放烟花、撒糖果</p></footer>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,S,cy;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);S=Math.min(W/420,H*.46/440);cy=H*.62}
+size();addEventListener('resize',size);
+const R=Math.random,TAU=Math.PI*2,pts=[];
+const add=(r,a,y,col,s,tw)=>pts.push({r,a,y,col,s,tw,p:R()*TAU});
+// 树叶：分层的枝条，越往下越宽
+for(let i=0;i<2600;i++){const t=Math.sqrt(R()),tier=(t*7)%1;
+ const r=(12+t*150)*(.55+.45*tier)*(.55+.45*Math.sqrt(R()));
+ add(r,R()*TAU,-190+t*350+R()*8,`hsl(${145+R()*25} 65% ${28+R()*30}%)`,1.3+R()*1.6,0)}
+// 金色灯带
+for(let i=0;i<420;i++){const t=i/420;add(16+t*150,t*TAU*6,-185+t*345,'#ffd978',2,1)}
+// 彩球
+const ball=['#ff4d5e','#ffc43d','#62c8ff','#ff8fc7','#f4f7ff'];
+for(let i=0;i<90;i++){const t=.1+.9*Math.sqrt(R());add((10+t*145)*.95,i*2.4,-190+t*345,ball[i%5],4.2,.4)}
+// 树干与雪地
+for(let i=0;i<220;i++)add(18*Math.sqrt(R()),R()*TAU,160+R()*45,'#8a5a3b',2,0);
+for(let i=0;i<500;i++){const r=200*Math.sqrt(R());add(r,R()*TAU,205+R()*5,'#bcd8ff',.6+R()*1.4,.6)}
+const snow=Array.from({length:160},()=>({x:R(),y:R(),s:.6+R()*2,v:.0004+R()*.001}));
+const stars=Array.from({length:130},()=>[R(),R()*.75,R()*1.3,R()*TAU]);
+const flakes=Array.from({length:28},()=>({x:R(),y:R(),s:4+R()*7,v:.0005+R()*.0009,a:R()*TAU}));
+const words=['越变越美','越来越富','工作顺利','自由发光','不设限','升职加薪','好运常在','天天开心'];
+let meteor=null;
+function sky(t){
+ for(const s of stars)dot(s[0]*W,s[1]*H,s[2],'#dbe8ff',.35+.35*Math.sin(t*2+s[3]));
+ const mx=W*.86,my=H*.09,mr=Math.min(W,H)*.035;
+ g.save();g.shadowColor='#ffe9a8';g.shadowBlur=30;dot(mx,my,mr,'#ffefc0',1);g.restore();
+ if(!still&&!meteor&&R()<.006)meteor={x:R()*W,y:R()*H*.3,l:1};
+ if(meteor){const m=meteor;g.globalAlpha=m.l;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-70,m.y-30);g.stroke();m.x+=9;m.y+=4;if((m.l-=.02)<=0)meteor=null}
+}
+function flake(t){g.strokeStyle='#eaf4ff';g.lineWidth=1;g.globalAlpha=.7;
+ for(const f of flakes){if(!still)f.y=(f.y+f.v)%1;const x=f.x*W+Math.sin(t*.8+f.a)*20,y=f.y*H;g.beginPath();
+  for(let i=0;i<3;i++){const a=i*Math.PI/3+f.a+(still?0:t*.4),dx=Math.cos(a)*f.s,dy=Math.sin(a)*f.s;g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy)}g.stroke()}}
+function gift(x,y,w,col,rib){g.globalAlpha=1;g.fillStyle=col;g.fillRect(x-w/2,y-w,w,w);g.fillStyle=rib;g.fillRect(x-w*.09,y-w,w*.18,w);g.fillRect(x-w*.56,y-w*1.08,w*1.12,w*.2);
+ g.strokeStyle=rib;g.lineWidth=w*.08;g.beginPath();g.ellipse(x-w*.17,y-w*1.18,w*.17,w*.1,.5,0,TAU);g.ellipse(x+w*.17,y-w*1.18,w*.17,w*.1,-.5,0,TAU);g.stroke()}
+function orbit(t,front){g.textAlign='center';g.font=`${Math.max(12,15*S)}px "Noto Serif SC",serif`;
+ words.forEach((w,i)=>{const a=i*TAU/words.length+(still?0:t*.25)+rot*.3,z=Math.sin(a);if((z<0)!==front)return;
+  const x=W/2+Math.cos(a)*Math.min(185*S,W/2-40),y=cy+(40+z*-30+(i%2?70:-40))*S;g.globalAlpha=front?1:.35;g.shadowColor='#ff9d3c';g.shadowBlur=10;g.fillStyle='#ffe6a3';g.fillText(w,x,y);g.shadowBlur=0})}
+let candy=[],sx=-.1,drop=0;
+const sweets=['🍬','🍭','🍫','🍡'];
+function toss(x,y,n){for(let i=0;i<n;i++)candy.push({x,y,vx:(R()-.5)*3,vy:-R()*2,a:R()*TAU,w:(R()-.5)*.12,e:sweets[R()*4|0],s:16+R()*12})}
+function santa(t){
+ if(still)sx=.5;else{sx+=.0022;if(sx>1.35)sx=-.35}
+ const x=sx*W,y=H*.34+Math.sin(t*2)*10,u=Math.max(24,Math.min(W,H)*.06);
+ g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';
+ const icon=(e,dx,dy,k)=>{g.save();g.translate(x+dx*u,y+dy*u);g.scale(-1,1);g.font=`${u*k}px serif`;g.fillStyle='#fff';g.fillText(e,0,0);g.restore()};
+ g.strokeStyle='#ffd978';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+u*3,y);g.stroke();
+ icon('🛷',0,.25,1.4);icon('🎅',0,-.45,1.2);icon('🦌',1.7,0,1.2);icon('🦌',3,-.15,1.2);
+ if(!still&&++drop%14===0)toss(x-u*.5,y,1);
+ candy=candy.filter(k=>k.y<H+30);
+ for(const k of candy){k.x+=k.vx;k.y+=k.vy;k.vy=Math.min(k.vy+.05,2.4);k.vx*=.99;k.a+=k.w;g.save();g.translate(k.x,k.y);g.rotate(k.a);g.font=`${k.s}px serif`;g.fillStyle='#fff';g.fillText(k.e,0,0);g.restore()}
+ g.textBaseline='alphabetic'}
+let fire=[],rot=0,vel=.006,drag=null,moved=0;
+function burst(x,y){const h=R()*360;for(let i=0;i<70;i++){const a=R()*TAU,v=1+R()*3.5;fire.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col:`hsl(${h+R()*40} 95% 70%)`})}}
+c.onpointerdown=e=>{drag=e.clientX;moved=0;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag===null)return;const d=e.clientX-drag;drag=e.clientX;moved+=Math.abs(d);rot+=d*.008;vel=d*.002};
+c.onpointerup=e=>{if(moved<6){burst(e.clientX,e.clientY);toss(e.clientX,e.clientY,8)}drag=null};
+c.onpointercancel=()=>drag=null;
+function dot(x,y,r,col,a){g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+function star(x,y,r){g.save();g.globalAlpha=1;g.shadowColor='#ffd45c';g.shadowBlur=35;g.fillStyle='#ffe38a';g.beginPath();
+ for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill();g.restore()}
+function frame(ms){
+ const t=ms/1000;g.clearRect(0,0,W,H);
+ if(drag===null){rot+=still?0:vel;vel+=(.006-vel)*.02}
+ sky(t);
+ for(const f of snow){if(!still){f.y=(f.y+f.v*2)%1}dot((f.x*W+Math.sin(t+f.s*5)*12),f.y*H,f.s,'#fff',.55)}
+ const list=pts.map(p=>{const a=p.a+rot,z=Math.sin(a)*p.r,k=700/(700+z);return{p,z,k,x:W/2+Math.cos(a)*p.r*k*S,y:cy+p.y*k*S}}).sort((a,b)=>b.z-a.z);
+ orbit(t,false);
+ for(const q of list){const p=q.p,tw=p.tw?1-p.tw*.45*(1+Math.sin(t*3+p.p)):1;
+  const depth=Math.max(.3,Math.min(1,.7-q.z/300)),r=p.s*q.k*S;
+  if(p.tw===1||p.s>4)dot(q.x,q.y,r*2.6,p.col,.13*tw*depth);
+  dot(q.x,q.y,r,p.col,depth*tw)}
+ star(W/2,cy-205*S,(22+(still?0:Math.sin(t*2)*2))*S);
+ const gy=cy+218*S;
+ gift(W/2-105*S,gy,42*S,'#d9364c','#ffd978');gift(W/2-62*S,gy+14*S,28*S,'#2f8f6b','#fff1d0');gift(W/2+100*S,gy+4*S,38*S,'#3d6fd1','#ff9ab4');gift(W/2+60*S,gy+16*S,24*S,'#f0a830','#c8283f');
+ orbit(t,true);flake(t);santa(t);
+ g.globalCompositeOperation='lighter';
+ fire=fire.filter(f=>(f.l-=.014)>0);
+ for(const f of fire){f.x+=f.vx;f.y+=f.vy;f.vx*=.97;f.vy=f.vy*.97+.04;dot(f.x,f.y,2.2,f.col,f.l)}
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+setTimeout(()=>{burst(W*.2,H*.32);burst(W*.8,H*.38)},800);
+if(!still)setInterval(()=>{if(!document.hidden)burst(W*(.1+R()*.8),H*(.2+R()*.3))},1300);
+</script>
+</body>
+</html>
